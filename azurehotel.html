@@ -55,6 +55,7 @@
             --space-3: 1.5rem;
             --space-4: 2rem;
             --space-6: 3rem;
+            --space-8: 4rem;
         }
 
         /* ============================================
@@ -275,12 +276,6 @@
         .header-cta { display: none; }
 
         /* Бургер */
-        .nav-toggle {
-            position: absolute;
-            opacity: 0;
-            pointer-events: none;
-        }
-
         .burger {
             display: inline-flex;
             flex-direction: column;
@@ -304,9 +299,9 @@
             transition: transform var(--transition), opacity var(--transition);
         }
 
-        .nav-toggle:checked ~ .nav-wrap .burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-        .nav-toggle:checked ~ .nav-wrap .burger span:nth-child(2) { opacity: 0; }
-        .nav-toggle:checked ~ .nav-wrap .burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+        .burger.is-active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .burger.is-active span:nth-child(2) { opacity: 0; }
+        .burger.is-active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
         .mobile-menu {
             display: none;
@@ -315,6 +310,8 @@
             padding-block: var(--space-2) var(--space-3);
             border-top: 1px solid rgba(106, 156, 185, 0.15);
         }
+
+        .mobile-menu.is-open { display: flex; }
 
         .mobile-menu a {
             display: block;
@@ -329,8 +326,6 @@
             color: var(--blue-900);
         }
 
-        .nav-toggle:checked ~ .mobile-menu { display: flex; }
-
         @media (min-width: 860px) {
             .nav-links { display: flex; }
             .header-cta { display: inline-flex; }
@@ -344,8 +339,8 @@
         .hero {
             position: relative;
             overflow: hidden;
-            padding-top: clamp(4rem, 8vw, 6rem);
-            padding-bottom: clamp(4rem, 8vw, 7rem);
+            padding-top: clamp(2rem, 5vw, 3.5rem);
+            padding-bottom: clamp(3rem, 6vw, 5rem);
             background:
                 radial-gradient(circle at 15% 20%, rgba(212, 180, 106, 0.12), transparent 45%),
                 radial-gradient(circle at 85% 0%, rgba(158, 193, 216, 0.25), transparent 50%),
@@ -388,15 +383,15 @@
             max-width: 420px;
             aspect-ratio: 4 / 3;
             border-radius: var(--radius-lg);
-            background:
-                radial-gradient(circle at 70% 20%, #fdf6e3 0%, transparent 45%),
-                linear-gradient(160deg, #f4e6c3 0%, #d4b46a 45%, #6a9cb9 100%);
             box-shadow: var(--shadow-lg);
-            display: grid;
-            place-items: center;
-            font-size: clamp(4rem, 10vw, 7rem);
             transition: transform 0.5s var(--ease);
             overflow: hidden;
+        }
+
+        .hero-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .hero-card::after {
@@ -404,6 +399,7 @@
             position: absolute;
             inset: 0;
             background: linear-gradient(180deg, transparent 55%, rgba(34, 61, 76, 0.15));
+            pointer-events: none;
         }
         .hero-card:hover { transform: rotate(-1.5deg) scale(1.02); }
 
@@ -521,15 +517,14 @@
             position: relative;
             aspect-ratio: 4 / 3;
             border-radius: var(--radius-lg);
-            background:
-                radial-gradient(circle at 30% 70%, #e0ecf4 0%, transparent 60%),
-                linear-gradient(140deg, #6a9cb9 0%, #9ec1d8 50%, #f2f5f7 100%);
             box-shadow: var(--shadow-lg);
-            display: grid;
-            place-items: center;
-            font-size: clamp(5rem, 12vw, 9rem);
             overflow: hidden;
             transition: transform 0.5s var(--ease);
+        }
+        .about-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
         .about-visual:hover { transform: scale(1.015); }
 
@@ -561,18 +556,15 @@
         .room-visual {
             position: relative;
             aspect-ratio: 16 / 10;
-            display: grid;
-            place-items: center;
-            font-size: clamp(3rem, 6vw, 4.5rem);
+            overflow: hidden;
+        }
+        .room-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
             transition: transform 0.5s var(--ease);
         }
-        .room-card:hover .room-visual { transform: scale(1.05); }
-
-        /* Спокойные градиенты для карточек */
-        .room-visual.v1 { background: linear-gradient(135deg, #e0ecf4, #9ec1d8); }
-        .room-visual.v2 { background: linear-gradient(135deg, #fdf6e3, #d4b46a); }
-        .room-visual.v3 { background: linear-gradient(135deg, #e8eff4, #6a9cb9); }
-        .room-visual.v4 { background: linear-gradient(135deg, #f2ebd9, #c29f4c); }
+        .room-card:hover .room-visual img { transform: scale(1.05); }
 
         .room-tag {
             position: absolute;
@@ -902,6 +894,134 @@
         @media (min-width: 720px) { .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; } }
 
         /* ============================================
+           МОДАЛЬНОЕ ОКНО БРОНИРОВАНИЯ
+           ============================================ */
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-3);
+            background: rgba(34, 61, 76, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+        .modal.is-open { display: flex; opacity: 1; }
+
+        .modal-dialog {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: var(--space-4);
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(16px);
+            transition: transform var(--transition);
+        }
+        .modal.is-open .modal-dialog { transform: translateY(0); }
+
+        .modal-close {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            font-size: 1.1rem;
+            color: var(--ink-500);
+            background: var(--sand-100);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background var(--transition), color var(--transition);
+        }
+        .modal-close:hover { background: var(--blue-100); color: var(--blue-900); }
+
+        .modal h3 { margin-bottom: 0.35rem; }
+        .modal-sub { font-size: 0.95rem; color: var(--ink-500); margin-bottom: var(--space-3); }
+
+        .modal-form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-2);
+        }
+        @media (min-width: 560px) {
+            .modal-form { grid-template-columns: 1fr 1fr; }
+            .modal-form .field-full { grid-column: 1 / -1; }
+        }
+        .modal-form label {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--ink-500);
+        }
+        .modal-form input,
+        .modal-form select {
+            width: 100%;
+            min-height: 48px;
+            padding: 0.65rem 0.9rem;
+            font-family: inherit;
+            font-size: 1rem;
+            color: var(--ink-900);
+            background: var(--sand-50);
+            border: 1.5px solid var(--sand-200);
+            border-radius: var(--radius-sm);
+            transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+        }
+        .modal-form input:focus,
+        .modal-form select:focus {
+            outline: none;
+            border-color: var(--blue-500);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(106, 156, 185, 0.15);
+        }
+
+        /* Чекбокс согласия на обработку персональных данных */
+        .modal-form .consent {
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 0.6rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: normal;
+            text-transform: none;
+            color: var(--ink-500);
+            line-height: 1.45;
+            cursor: pointer;
+        }
+        .modal-form .consent input {
+            width: 20px;
+            min-width: 20px;
+            height: 20px;
+            min-height: 20px;
+            margin-top: 0.15rem;
+            accent-color: var(--blue-500);
+            cursor: pointer;
+        }
+        .modal-form .consent a { color: var(--blue-700); text-decoration: underline; }
+
+        /* Мелкие экраны */
+        @media (max-width: 520px) {
+            .hero-actions { flex-direction: column; }
+            .hero-actions .btn { width: 100%; }
+            .room-footer { flex-direction: column; align-items: stretch; }
+            .room-footer .btn { width: 100%; }
+            .modal-dialog { padding: var(--space-3); }
+        }
+
+        /* ============================================
            СКРОЛЛБАР И ПРОЧЕЕ
            ============================================ */
         ::-webkit-scrollbar { width: 12px; }
@@ -928,7 +1048,6 @@
     <!-- ① ШАПКА / НАВИГАЦИЯ -->
     <header class="site-header">
         <div class="container">
-            <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Открыть меню">
             <div class="nav-wrap">
                 <a href="#home" class="logo">
                     <span class="logo-mark">🌊</span> AZURE
@@ -944,23 +1063,23 @@
                     </ul>
                 </nav>
 
-                <a href="#booking" class="btn btn-primary header-cta">Забронировать</a>
+                <button type="button" class="btn btn-primary header-cta" data-book>Забронировать</button>
 
-                <label for="nav-toggle" class="burger" aria-label="Меню">
+                <button type="button" class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="mobile-menu">
                     <span></span>
                     <span></span>
                     <span></span>
-                </label>
+                </button>
             </div>
 
             <!-- Мобильное меню -->
-            <nav class="mobile-menu" aria-label="Мобильное меню">
+            <nav class="mobile-menu" id="mobile-menu" aria-label="Мобильное меню">
                 <a href="#about">О нас</a>
                 <a href="#rooms">Номера</a>
                 <a href="#amenities">Услуги</a>
                 <a href="#reviews">Отзывы</a>
                 <a href="#contacts">Контакты</a>
-                <a href="#booking" class="btn btn-primary" style="margin-top: 0.5rem; text-align: center; color: #fff;">Забронировать</a>
+                <button type="button" class="btn btn-primary" data-book style="margin-top: 0.5rem;">Забронировать</button>
             </nav>
         </div>
     </header>
@@ -980,18 +1099,18 @@
                     </div>
 
                     <!-- Мини-форма бронирования -->
-                    <form class="booking-form" id="booking" onsubmit="event.preventDefault(); alert('Спасибо! Мы свяжемся с вами для подтверждения бронирования.');">
+                    <form class="booking-form" id="quick-booking">
                         <label>
                             Заезд
-                            <input type="date" required aria-label="Дата заезда">
+                            <input type="date" name="checkin" required aria-label="Дата заезда">
                         </label>
                         <label>
                             Выезд
-                            <input type="date" required aria-label="Дата выезда">
+                            <input type="date" name="checkout" required aria-label="Дата выезда">
                         </label>
                         <label>
                             Гости
-                            <select required aria-label="Количество гостей">
+                            <select name="guests" required aria-label="Количество гостей">
                                 <option value="" disabled selected>Выберите</option>
                                 <option value="1">1 гость</option>
                                 <option value="2">2 гостя</option>
@@ -1000,14 +1119,14 @@
                             </select>
                         </label>
                         <div class="field-full">
-                            <button type="submit" class="btn btn-primary" style="width: 100%;">Найти номер</button>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Забронировать</button>
                         </div>
                     </form>
                 </div>
 
                 <div class="hero-visual reveal">
                     <div class="hero-card">
-                        🌴
+                        <img src="images/hotel.jpg" alt="Отель AZURE на берегу Индийского океана" loading="eager">
                         <div class="hero-badge">⭐ 4.9 / 5</div>
                     </div>
                 </div>
@@ -1039,7 +1158,7 @@
                     </div>
                 </div>
                 <div class="about-visual reveal">
-                    🐚
+                    <img src="images/hotel2.jpg" alt="Территория отеля AZURE у океана" loading="lazy">
                 </div>
             </div>
         </section>
@@ -1056,64 +1175,64 @@
                 <div class="rooms-grid">
                     <!-- Номер 1 -->
                     <div class="room-card reveal">
-                        <div class="room-visual v1">
-                            🌅
+                        <div class="room-visual">
+                            <img src="images/room1.jpg" alt="Номер «Бриз» с видом на сад" loading="lazy">
                             <span class="room-tag">Стандарт</span>
                         </div>
                         <div class="room-body">
                             <h3>Бриз</h3>
                             <p>Уютный номер с видом на сад. Идеален для одного путешественника или пары.</p>
                             <div class="room-footer">
-                                <div class="price">6 500 ₽ <small>за ночь</small></div>
-                                <button class="btn btn-ghost" onclick="alert('Номер «Бриз» добавлен в бронирование!')">Выбрать</button>
+                                <div class="price">От 70 $ <small>за ночь</small></div>
+                                <button type="button" class="btn btn-ghost" data-book data-room="Бриз">Выбрать</button>
                             </div>
                         </div>
                     </div>
 
                     <!-- Номер 2 -->
                     <div class="room-card reveal">
-                        <div class="room-visual v2">
-                            🌊
+                        <div class="room-visual">
+                            <img src="images/room2.jpg" alt="Номер «Океан» с террасой и видом на закат" loading="lazy">
                             <span class="room-tag">Делюкс</span>
                         </div>
                         <div class="room-body">
                             <h3>Океан</h3>
                             <p>Просторный номер с террасой и прямым видом на закат над водой.</p>
                             <div class="room-footer">
-                                <div class="price">11 200 ₽ <small>за ночь</small></div>
-                                <button class="btn btn-ghost" onclick="alert('Номер «Океан» добавлен в бронирование!')">Выбрать</button>
+                                <div class="price">От 120 $ <small>за ночь</small></div>
+                                <button type="button" class="btn btn-ghost" data-book data-room="Океан">Выбрать</button>
                             </div>
                         </div>
                     </div>
 
                     <!-- Номер 3 -->
                     <div class="room-card reveal">
-                        <div class="room-visual v3">
-                            🥂
+                        <div class="room-visual">
+                            <img src="images/room3.jpg" alt="Двухуровневый люкс «Романтика»" loading="lazy">
                             <span class="room-tag">Люкс</span>
                         </div>
                         <div class="room-body">
                             <h3>Романтика</h3>
                             <p>Двухуровневый люкс для двоих: джакузи, приватный выход к пляжу.</p>
                             <div class="room-footer">
-                                <div class="price">18 900 ₽ <small>за ночь</small></div>
-                                <button class="btn btn-ghost" onclick="alert('Номер «Романтика» добавлен в бронирование!')">Выбрать</button>
+                                <div class="price">От 200 $ <small>за ночь</small></div>
+                                <button type="button" class="btn btn-ghost" data-book data-room="Романтика">Выбрать</button>
                             </div>
                         </div>
                     </div>
 
                     <!-- Номер 4 -->
                     <div class="room-card reveal">
-                        <div class="room-visual v4">
-                            🧘
+                        <div class="room-visual">
+                            <img src="images/room4.jpg" alt="Бунгало «Дзен» в окружении пальм" loading="lazy">
                             <span class="room-tag">Эко</span>
                         </div>
                         <div class="room-body">
                             <h3>Дзен</h3>
                             <p>Отдельное бунгало на сваях в окружении пальм. Для тех, кто ищет тишину.</p>
                             <div class="room-footer">
-                                <div class="price">14 500 ₽ <small>за ночь</small></div>
-                                <button class="btn btn-ghost" onclick="alert('Номер «Дзен» добавлен в бронирование!')">Выбрать</button>
+                                <div class="price">От 155 $ <small>за ночь</small></div>
+                                <button type="button" class="btn btn-ghost" data-book data-room="Дзен">Выбрать</button>
                             </div>
                         </div>
                     </div>
@@ -1173,19 +1292,19 @@
                         <span class="promo-badge">Скидка 20%</span>
                         <h3>Раннее бронирование</h3>
                         <p>Забронируйте номер за 45 дней до заезда и получите скидку 20% на всё проживание.</p>
-                        <a href="#booking" class="btn btn-ghost" style="margin-top: var(--space-2);">Забронировать</a>
+                        <button type="button" class="btn btn-ghost" data-book style="margin-top: var(--space-2);">Забронировать</button>
                     </div>
                     <div class="promo-card reveal">
                         <span class="promo-badge">Для двоих</span>
                         <h3>Романтический уикенд</h3>
                         <p>2 ночи, завтрак в номер, ужин на пляже при свечах и поздний выезд — всё включено.</p>
-                        <a href="#booking" class="btn btn-ghost" style="margin-top: var(--space-2);">Забронировать</a>
+                        <button type="button" class="btn btn-ghost" data-book style="margin-top: var(--space-2);">Забронировать</button>
                     </div>
                     <div class="promo-card reveal">
                         <span class="promo-badge">Скидка 15%</span>
                         <h3>Соло-путешественник</h3>
                         <p>Скидка 15% на проживание от 3 ночей для одного гостя. Плюс приветственный коктейль.</p>
-                        <a href="#booking" class="btn btn-ghost" style="margin-top: var(--space-2);">Забронировать</a>
+                        <button type="button" class="btn btn-ghost" data-book style="margin-top: var(--space-2);">Забронировать</button>
                     </div>
                 </div>
             </div>
@@ -1288,7 +1407,7 @@
 
                 <div class="contacts-cta reveal">
                     <p>Готовы к незабываемому отдыху?</p>
-                    <a href="#booking" class="btn btn-gold" style="padding: 1rem 2.5rem; font-size: 1.1rem;">Забронировать номер</a>
+                    <button type="button" class="btn btn-gold" data-book style="padding: 1rem 2.5rem; font-size: 1.1rem;">Забронировать номер</button>
                 </div>
             </div>
         </section>
@@ -1331,6 +1450,164 @@
             </div>
         </div>
     </footer>
+
+    <!-- МОДАЛЬНОЕ ОКНО БРОНИРОВАНИЯ -->
+    <div class="modal" id="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title">
+        <div class="modal-dialog">
+            <button type="button" class="modal-close" data-close aria-label="Закрыть">✕</button>
+            <h3 id="booking-title">Бронирование номера</h3>
+            <p class="modal-sub">Заполните форму — мы свяжемся с вами для подтверждения брони.</p>
+            <form class="modal-form" id="booking-form" novalidate>
+                <label>
+                    Заезд
+                    <input type="date" name="checkin" id="booking-checkin" required>
+                </label>
+                <label>
+                    Выезд
+                    <input type="date" name="checkout" id="booking-checkout" required>
+                </label>
+                <label>
+                    Гости
+                    <select name="guests" id="booking-guests" required>
+                        <option value="" disabled selected>Выберите</option>
+                        <option value="1">1 гость</option>
+                        <option value="2">2 гостя</option>
+                        <option value="3">3 гостя</option>
+                        <option value="4">4 гостя</option>
+                    </select>
+                </label>
+                <label>
+                    Номер
+                    <select name="room" id="booking-room" required>
+                        <option value="" disabled selected>Выберите</option>
+                        <option value="Бриз">Бриз — от 70 $</option>
+                        <option value="Океан">Океан — от 120 $</option>
+                        <option value="Романтика">Романтика — от 200 $</option>
+                        <option value="Дзен">Дзен — от 155 $</option>
+                    </select>
+                </label>
+                <label class="field-full">
+                    Имя
+                    <input type="text" name="name" required autocomplete="name" placeholder="Как к вам обращаться">
+                </label>
+                <label class="field-full">
+                    Телефон
+                    <input type="tel" name="phone" required autocomplete="tel" placeholder="+7 (___) ___-__-__">
+                </label>
+                <label class="consent field-full">
+                    <input type="checkbox" name="consent" id="booking-consent" required>
+                    <span>Я согласен(на) на обработку персональных данных и принимаю <a href="#" onclick="return false;">политику конфиденциальности</a>.</span>
+                </label>
+                <div class="field-full">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Отправить заявку</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            /* ===== Бургер-меню (открытие / закрытие) ===== */
+            var burger = document.getElementById('burger');
+            var mobileMenu = document.getElementById('mobile-menu');
+
+            function closeMenu() {
+                if (!mobileMenu || !burger) return;
+                mobileMenu.classList.remove('is-open');
+                burger.classList.remove('is-active');
+                burger.setAttribute('aria-expanded', 'false');
+            }
+
+            if (burger && mobileMenu) {
+                burger.addEventListener('click', function () {
+                    var isOpen = mobileMenu.classList.toggle('is-open');
+                    burger.classList.toggle('is-active', isOpen);
+                    burger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                });
+                mobileMenu.querySelectorAll('a, button').forEach(function (el) {
+                    el.addEventListener('click', closeMenu);
+                });
+            }
+
+            /* ===== Модальное окно бронирования ===== */
+            var modal = document.getElementById('booking-modal');
+            var bookingForm = document.getElementById('booking-form');
+            var roomSelect = document.getElementById('booking-room');
+            var lastFocused = null;
+
+            function openModal(room) {
+                if (!modal) return;
+                if (room && roomSelect) { roomSelect.value = room; }
+                lastFocused = document.activeElement;
+                modal.classList.add('is-open');
+                document.body.style.overflow = 'hidden';
+                var firstField = modal.querySelector('input, select, button');
+                if (firstField) { firstField.focus(); }
+            }
+
+            function closeModal() {
+                if (!modal) return;
+                modal.classList.remove('is-open');
+                document.body.style.overflow = '';
+                if (lastFocused) { lastFocused.focus(); }
+            }
+
+            document.querySelectorAll('[data-book]').forEach(function (el) {
+                el.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    openModal(el.getAttribute('data-room') || '');
+                });
+            });
+
+            if (modal) {
+                modal.querySelectorAll('[data-close]').forEach(function (el) {
+                    el.addEventListener('click', closeModal);
+                });
+                modal.addEventListener('click', function (e) {
+                    if (e.target === modal) { closeModal(); }
+                });
+            }
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key !== 'Escape') return;
+                closeMenu();
+                if (modal && modal.classList.contains('is-open')) { closeModal(); }
+            });
+
+            /* Быстрая форма в hero → открыть модальное окно с подстановкой данных */
+            var quickForm = document.getElementById('quick-booking');
+            if (quickForm) {
+                quickForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var map = {
+                        checkin: 'booking-checkin',
+                        checkout: 'booking-checkout',
+                        guests: 'booking-guests'
+                    };
+                    Object.keys(map).forEach(function (key) {
+                        var src = quickForm.querySelector('[name="' + key + '"]');
+                        var dst = document.getElementById(map[key]);
+                        if (src && dst && src.value) { dst.value = src.value; }
+                    });
+                    openModal();
+                });
+            }
+
+            /* Отправка формы бронирования */
+            if (bookingForm) {
+                bookingForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    if (!bookingForm.checkValidity()) {
+                        bookingForm.reportValidity();
+                        return;
+                    }
+                    alert('Спасибо! Заявка на бронирование отправлена. Мы свяжемся с вами для подтверждения.');
+                    bookingForm.reset();
+                    closeModal();
+                });
+            }
+        })();
+    </script>
 
 </body>
 </html>
